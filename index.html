@@ -1,0 +1,281 @@
+<!doctype html>
+
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>October Love — We fell in love in October</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --rose: #D43D5C;
+      --coral: #FF6B8A;
+      --blush: #FCE8EE;
+      --lavender: #C6A4D9;
+      --cream: #FFF6EA;
+      --gold: #FFD47D;
+      --text: #1F1C2E;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,Arial,Helvetica,sans-serif;
+      color:var(--text);
+      background: linear-gradient(135deg, var(--blush) 0%, var(--lavender) 55%, var(--rose) 100%);
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+      position:relative;
+    }/* scattered photos container (covers viewport behind the card) */
+.scattered{position:fixed;inset:0;z-index:4;pointer-events:none;}
+.scattered img{position:absolute;object-fit:cover;border-radius:10px;border:8px solid var(--cream);box-shadow:0 12px 32px rgba(20,20,30,0.2);transition:transform .28s ease,box-shadow .18s;pointer-events:auto;}
+
+/* gentle floating animation for photos */
+@keyframes floatSlow{
+  0%{transform:translateY(0) rotate(var(--rot,0deg));}
+  50%{transform:translateY(-10px) rotate(calc(var(--rot,0deg) + 2deg));}
+  100%{transform:translateY(0) rotate(var(--rot,0deg));}
+}
+
+/* floating hearts (kept as decorative overlay) */
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.heart{position:absolute;bottom:-60px;width:18px;height:18px;transform:translateY(0) scale(1);opacity:0.9;animation:heartUp linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.12));}
+.heart::before{content:'♥';display:block;font-size:18px;line-height:18px;text-align:center}
+@keyframes heartUp{0%{transform:translateY(0) scale(0.95);opacity:0}10%{opacity:1}100%{transform:translateY(-140vh) scale(1.3);opacity:0}}
+
+/* main container */
+.wrap{position:relative;min-height:100vh;padding:40px 18px;display:flex;align-items:center;justify-content:center;z-index:10}
+
+/* card central */
+.card{
+  width:min(920px,94%);
+  padding:28px;
+  border-radius:18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  box-shadow: 0 18px 48px rgba(31,28,46,0.16);
+  backdrop-filter: blur(8px) saturate(1.05);
+  border:1px solid rgba(255,255,255,0.08);
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  text-align:center;
+  z-index:11; /* keep above scattered by default */
+}
+
+.title{font-family:'Playfair Display', serif;font-size:30px;margin:6px 0 4px;color:var(--text)}
+
+/* message (fixed, not editable) */
+.message{
+  max-width:760px;
+  border-radius:12px;
+  padding:22px 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  color: #fff; /* white text for contrast on gradient */
+  font-size:18px;
+  line-height:1.5;
+  box-shadow:0 8px 30px rgba(20,20,30,0.12);
+  border:1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(4px);
+  /* romantic modern font for the message */
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+}
+
+.controls{display:flex;gap:12px;align-items:center;justify-content:center}
+
+/* heart play button */
+.cta-heart{
+  width:86px;height:86px;border-radius:50%;display:inline-grid;place-items:center;border:none;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--coral));box-shadow:0 12px 36px rgba(212,61,92,0.18);font-size:34px;color:var(--text);transform:translateY(0);transition:transform .18s ease,box-shadow .18s;}
+.cta-heart:active{transform:translateY(2px) scale(.99)}
+.cta-heart .heart-icon{display:inline-block}
+
+/* beating animation when playing */
+@keyframes beat{0%{transform:scale(1)}25%{transform:scale(1.14)}40%{transform:scale(0.95)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.cta-heart.playing{animation:beat 0.9s infinite;}
+
+.small-meta{font-size:13px;color:rgba(255,255,255,0.86);}
+
+/* responsive tweaks */
+@media (max-width:880px){
+  .card{padding:20px}
+  .message{font-size:16px}
+}
+@media (max-width:520px){
+  .wrap{padding:20px}
+  .card{padding:16px}
+  .title{font-size:22px}
+  .message{font-size:15px;padding:16px}
+  .cta-heart{width:68px;height:68px;font-size:26px}
+}
+
+  </style>
+</head>
+<body>
+  <!-- decorative scattered photos (populated by JS) -->
+  <div class="scattered" id="scattered"></div>  <!-- floating hearts overlay (kept) -->  <div class="hearts" aria-hidden="true"></div>  <div class="wrap">
+    <div class="card">
+      <div class="title">We fell in love in October</div>
+      <!-- fixed English message (not editable) -->
+      <div id="msg" class="message">We fell in love in October — since then every day with you feels like the softest fall. You are my October, my calm and my heartbeat.</div><div class="controls">
+    <button id="playBtn" class="cta-heart" title="Play / Pause music">
+      <span class="heart-icon">❤</span>
+    </button>
+  </div>
+
+  <div class="small-meta">Date: October 1 — Song: "We fell in love in October" — girl in red</div>
+</div>
+
+  </div>  <!-- Audio file (place your mp3 here) --><audio id="bgAudio" src="assets/audio/we-fell-in-love-in-october.mp3" preload="auto"></audio>
+
+  <script>
+    /***********************
+      Settings (edit if needed):
+      - NUM_PHOTOS: number of images to show
+      - IMAGE_PATH / IMAGE_EXT: where your images are
+    ************************/
+    const NUM_PHOTOS = 12;
+    const IMAGE_PATH = 'assets/images/'; // assets/images/1.jpg ...
+    const IMAGE_EXT = '.jpg';
+
+    // ------- scattered photos placement (attempt to avoid heavy overlap and avoid covering the card) ------
+    const scattered = document.getElementById('scattered');
+    const cardEl = document.querySelector('.card');
+    function rand(min,max){return Math.random()*(max-min)+min}
+
+    function clearPhotos(){ scattered.innerHTML = ''; }
+
+    function placeScattered(){
+      clearPhotos();
+      const placedRects = [];
+      const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+      // compute card area and create a safe "no-image" zone around it so the message never gets covered
+      const cardRect = cardEl.getBoundingClientRect();
+      const safeMargin = Math.max(72, Math.min(120, Math.round(Math.min(vw, vh) * 0.07))); // adaptive margin
+      const avoidRect = {
+        left: Math.max(0, cardRect.left - safeMargin),
+        top: Math.max(0, cardRect.top - safeMargin),
+        right: Math.min(vw, cardRect.right + safeMargin),
+        bottom: Math.min(vh, cardRect.bottom + safeMargin)
+      };
+
+      for(let i=1;i<=NUM_PHOTOS;i++){
+        const img = document.createElement('img');
+        img.src = IMAGE_PATH + i + IMAGE_EXT;
+        img.alt = 'photo-'+i;
+        img.loading = 'lazy';
+        // random size responsive
+        let baseW = rand(Math.min(90,vw*0.08), Math.min(200, vw*0.18));
+        let baseH = baseW * 1.25;
+        img.style.width = Math.round(baseW) + 'px';
+        img.style.height = Math.round(baseH) + 'px';
+
+        // try to find a position that's NOT inside the avoidRect (so it won't hide the card/message)
+        let attempts = 0; let placed = false;
+        while(!placed && attempts < 80){
+          attempts++;
+          const leftPct = rand(2, 92); // percent
+          const topPct = rand(2, 82);
+          const rect = {
+            left: leftPct/100 * vw,
+            top: topPct/100 * vh,
+            right: (leftPct/100 * vw) + baseW,
+            bottom: (topPct/100 * vh) + baseH
+          };
+
+          // ensure it doesn't overlap the card avoidRect
+          const overlapsCard = !(rect.right < avoidRect.left || rect.left > avoidRect.right || rect.bottom < avoidRect.top || rect.top > avoidRect.bottom);
+          if(overlapsCard) continue; // try another spot
+
+          // check distance to existing rects (avoid heavy stacking)
+          let ok = true;
+          for(const r of placedRects){
+            const dx = Math.max(0, Math.max(r.left - rect.right, rect.left - r.right));
+            const dy = Math.max(0, Math.max(r.top - rect.bottom, rect.top - r.bottom));
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if(dist < Math.min(baseW, 110)) { ok = false; break; }
+          }
+          if(ok){
+            placedRects.push(rect);
+            img.style.left = leftPct + '%';
+            img.style.top = topPct + '%';
+            const rot = Math.floor(rand(-18,18)); img.style.setProperty('--rot', rot + 'deg');
+            const dur = rand(8,20); img.style.animation = `floatSlow ${dur}s ease-in-out ${rand(0,4)}s infinite`;
+            img.style.zIndex = Math.floor(rand(1,6));
+            img.addEventListener('click', ()=>{ window.open(img.src,'_blank'); });
+            scattered.appendChild(img);
+            placed = true;
+          }
+        }
+        // fallback: place it at edge if couldn't find non-overlapping place
+        if(!placed){
+          const leftPct = rand(2,92); const topPct = rand(2,82);
+          img.style.left = leftPct + '%'; img.style.top = topPct + '%';
+          const rot = Math.floor(rand(-18,18)); img.style.setProperty('--rot', rot + 'deg');
+          const dur = rand(8,20); img.style.animation = `floatSlow ${dur}s ease-in-out ${rand(0,4)}s infinite`;
+          img.style.zIndex = Math.floor(rand(1,6));
+          img.addEventListener('click', ()=>{ window.open(img.src,'_blank'); });
+          scattered.appendChild(img);
+        }
+      }
+    }
+
+    // re-place on resize (throttle)
+    let resizeTimeout = null;
+    window.addEventListener('resize', ()=>{
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(()=>{ placeScattered(); }, 220);
+    });
+
+    // initial place after DOM ready
+    window.addEventListener('load', ()=>{ placeScattered(); });
+
+    // ------- hearts spawning (kept) -------
+    const heartsContainer = document.querySelector('.hearts');
+    function spawnHeart(){
+      const el = document.createElement('div'); el.className = 'heart';
+      const size = Math.floor(rand(12,34)); el.style.fontSize = size + 'px';
+      el.style.left = Math.floor(rand(4,96)) + '%';
+      const delay = rand(0,6); const dur = rand(6,18);
+      el.style.animationDuration = dur + 's'; el.style.animationDelay = delay + 's';
+      const colors = ['var(--coral)','var(--blush)','var(--gold)']; el.style.color = colors[Math.floor(rand(0,colors.length))];
+      heartsContainer.appendChild(el);
+      setTimeout(()=>{ el.remove(); }, (dur+delay)*1000 + 500);
+    }
+    setInterval(spawnHeart, 700);
+
+    // ------- audio control (heart button) -------
+    const bgAudio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+
+    function updatePlayUI(){
+      if(bgAudio.paused){ playBtn.classList.remove('playing'); }
+      else { playBtn.classList.add('playing'); }
+    }
+
+    playBtn.addEventListener('click', ()=>{
+      if(bgAudio.paused){
+        const p = bgAudio.play();
+        if(p !== undefined){ p.then(()=>{ updatePlayUI(); }).catch(err=>{ alert('Browser blocked autoplay or audio failed to load. Please try again.'); });
+        }
+      } else { bgAudio.pause(); updatePlayUI(); }
+    });
+    bgAudio.addEventListener('play', updatePlayUI);
+    bgAudio.addEventListener('pause', updatePlayUI);
+
+    // initial UI state
+    updatePlayUI();
+
+    /*
+      ==============================
+      Notes for you when uploading:
+      - Put your images in assets/images/ named 1.jpg,2.jpg,... up to NUM_PHOTOS.
+      - Put the mp3 in assets/audio/we-fell-in-love-in-october.mp3
+      - Images are clickable to open in new tab.
+      - For smaller page weight, convert images to WebP and update IMAGE_EXT.
+      - GitHub Pages: just upload index.html + assets/ folder to repo root then enable Pages.
+      ==============================
+    */
+  </script></body>
+</html>
